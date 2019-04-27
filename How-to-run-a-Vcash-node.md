@@ -11,7 +11,7 @@ This page is intended to provide basic instructions on how to get started runnin
 
 ## Downloading the Software
 
-The latest Vcash release can be found on the project [Release Page](https://github.com/mimblewimble/vcash/releases). Binaries are currently provided for Linux and OSX.
+The latest Vcash release can be found on the project [Release Page](https://github.com/vcashorg/vcash/releases/). Binaries are currently provided for Linux and OSX.
 
 Distribution-specific releases will likely appear over time, and will be listed here.
 
@@ -24,7 +24,7 @@ For now, we'd recommend placing this somewhere relative to your home directory, 
 
 ```
 mkdir -p ~/vcash
-tar xzf grin-v1.0.0-479973573-linux-amd64.tgz -C ~/vcash
+tar zxvf vcash-v1.0.3-linux-amd64.tgz -C ~/vcash
 echo export 'PATH=~/vcash:$PATH' >> ~/.bashrc
 source ~/.bashrc
 ```
