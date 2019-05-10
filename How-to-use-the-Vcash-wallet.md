@@ -9,7 +9,7 @@ Before you can use the Vcash wallet, it must be initialized. This process will i
 To do this, run:
 
 ```
-vcash wallet init
+vcash-wallet init
 ```
 You will then be prompted to enter a password. This password will be used to encrypt your master seed file, and you will need to provide this password every time you want to use your wallet.
 
@@ -40,7 +40,7 @@ We currently recommend that you run your own node. Instructions on how to do thi
 By default, the wallet attempts to communicate with a node running on your local machine. To communicate with another node, you can either specify the `--api_server_address` (or `-r` for short) on the command line, e.g.:
 
 ```
-vcash wallet -r http://some_public_node.org:3413 info
+vcash-wallet -r http://some_public_node.org:3413 info
 ```
 
 or you can edit the value of `check_node_api_http_addr` in `vcash-wallet.toml`
@@ -49,7 +49,7 @@ or you can edit the value of `check_node_api_http_addr` in `vcash-wallet.toml`
 
 To check your contents of your wallet, use the `info` command:
 ```
-vcash wallet info
+vcash-wallet info
 
 ____ Wallet Summary Info - Account 'default' as of height 13833 ____
 
@@ -78,7 +78,7 @@ Sending Vcash via file is currently recommended for beginners. The process is as
 ### Create a transaction file:
 
 ```
-vcash wallet send -m file -d my_vcash_transaction.tx 10.25
+vcash-wallet send -m file -d my_vcash_transaction.tx 10.25
 ```
 This will create a transaction file called `my_vcash_transaction.tx` in the current directory. 
 
@@ -91,7 +91,7 @@ Send this file though whatever means you like (email, ftp) to the intended recip
 The recipient will send a transaction response file back to you. After confirming with the recipient that they processed your send file, you can then finalize and post the transaction to the chain:
 
 ```
-vcash wallet finalize -i my_vcash_transaction.tx.response
+vcash-wallet finalize -i my_vcash_transaction.tx.response
 ```
 
 This will post the transaction to the listening vcash node, and the balances should confirm in both your wallet and the recipient's wallet after a few blocks have been found.
@@ -101,7 +101,7 @@ This will post the transaction to the listening vcash node, and the balances sho
 If the recipient is running an HTTP listener, you can send an amount from your wallet to theirs and post the transaction to the chain in a single step:
 
 ```
-vcash wallet send -d http://10.20.20.1:3415 10.25
+vcash-wallet send -d http://10.20.20.1:3415 10.25
 ```
 
 If successful, the amounts will be confirmed in both wallets after a few blocks have been found.
@@ -112,7 +112,7 @@ If successful, the amounts will be confirmed in both wallets after a few blocks 
 
 The sender will send you a transaction file (as outlined in [Create a transaction file](#create-a-transaction-file)), which you must import into your wallet via the `receive` command:
 ```
-vcash wallet receive -i my_vcash_transaction.tx
+vcash-wallet receive -i my_vcash_transaction.tx
 ```
 This will create a response file called `my_vcash_transaction.tx.response` which you must then send back to the sender to complete and post to the chain.
 
@@ -133,12 +133,12 @@ api_listen_interface = "0.0.0.0"
 
 Or any particular IP address you wish to bind to. You can then run an external wallet listener with
 ```
-vcash wallet listen
+vcash-wallet listen
 ```
 Alternatively, you can pass in the `-e` (external) wallet argument to listen on 0.0.0.0:
 
 ```
-vcash wallet -e listen
+vcash-wallet -e listen
 ```
 
 You can also change the listening port in `vcash-wallet.toml` or via the command line (see `cash wallet help listen` for details). Once you listener is running, any sender who wishes to send you Vcash can do so as described [above](#sending-to-a-running-wallet-listener)
@@ -150,7 +150,7 @@ The Vcash wallet maintains a log of all transaction operations. It keeps track o
 To view the transaction log:
 
 ```
-vcash wallet txs
+vcash-wallet txs
 
 Transaction Log - Account 'default' - Block Height: 13830
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                          
@@ -169,7 +169,7 @@ Transaction Log - Account 'default' - Block Height: 13830
 To see the full details of a transaction, as well as which outputs are associated with it, use the `-i` parameter:
 
 ```
-vcash wallet txs -i 3
+vcash-wallet txs -i 3
 
 Transaction Log - Account 'default' - Block Height: 13830
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -195,7 +195,7 @@ It is very possible when using Vcash to create transactions that will never be c
 If you have an unconfirmed transaction in your log that you don't believe will be completed, you can cancel a transaction with:
 
 ```
-vcash wallet cancel -i 3
+vcash-wallet cancel -i 3
 ```
 
 This will set the transaction's status to 'Cancelled', remove any unconfirmed change outputs and unlock any outputs that were previously locked by the transaction, making them available to spend again. Note that if you or someone else completes the transaction after you've cancelled it, your outputs can still end up spent and unavailable for use by your wallet. Alternatively, if you spend the same outputs in a new transaction and someone tries to complete the cancelled one, the posted transaction will fail.
@@ -209,7 +209,7 @@ It's important to remember that your wallet's state can always be reconstructed 
 To perform a check on your wallet and ensure its content matches the version on the chain, ensure you have no outstanding transactions, ensure your node is up to date then:
 
 ```
-vcash wallet check
+vcash-wallet check
 ```
 
 This scan the chain and cancel all pending transactions, unlock any locked outputs, restore any missing outputs, and ensure your wallet's content is consistent with the chain's version. You can run this command as often as you like to check and update your wallet's contents.
@@ -225,9 +225,9 @@ mv ~/.vcash/wallet_data ~/.vcash/wallet_data_bak
 Then:
 
 ```
-vcash wallet init -r
+vcash-wallet init -r
 [... follow onscreen instructions...]
-vcash wallet restore
+vcash-wallet restore
 ```
 See [restore](wallet-user-guide#restore) in the user guide for further information.
 
