@@ -33,14 +33,14 @@ Your wallet's configuration file is located at `.vcash/main/vcash-wallet.toml`. 
 
 # Connecting to a Node
 
-Your wallet must always have a running Grin node to talk to. The node should be fully synced. 
+Your wallet must always have a running VCash node to talk to. The node should be fully synced. 
 
 We currently recommend that you run your own node. Instructions on how to do this can be found on the [How to Run a Vcash Node page](How-to-run-a-Vcash-node). 
 
 By default, the wallet attempts to communicate with a node running on your local machine. To communicate with another node, you can either specify the `--api_server_address` (or `-r` for short) on the command line, e.g.:
 
 ```
-vcash-wallet -r http://some_public_node.org:3413 info
+vcash-wallet -r http://some_public_node.org:3513 info
 ```
 
 or you can edit the value of `check_node_api_http_addr` in `vcash-wallet.toml`
@@ -51,25 +51,37 @@ To check your contents of your wallet, use the `info` command:
 ```
 vcash-wallet info
 
-____ Wallet Summary Info - Account 'default' as of height 13833 ____
+____ Wallet Summary Info - Account 'default' as of height 195 ____
 
- Total                            | 60.482000000
- Immature Coinbase (< 1440)       | 60.030000000
- Awaiting Confirmation (< 10)     | 0.452000000
- Locked by previous transaction   | 1200.453000000
- -------------------------------- | -------------
- Currently Spendable              | 0.000000000
+ Total                            | 20.000000000 
+ Awaiting Confirmation (< 1)      | 0.000000000 
+ Awaiting Finalization            | 0.000000000 
+ Locked by previous transaction   | 0.000000000 
+ -------------------------------- | ------------- 
+ Currently Spendable              | 20.000000000 
+ -------------------------------- | ------------- 
+ -------------------------------- | ------------- 
+ Token Type                       | 02533eac442e90da5b206d6e5e1cf3d997fc8c69e83eab8929776a1e3369ac94 
+ Total                            | 30.000000000 
+ Awaiting Confirmation (< 1)      | 0.000000000 
+ Awaiting Finalization            | 0.000000000 
+ Locked by previous transaction   | 0.000000000 
+ -------------------------------- | ------------- 
+ Currently Spendable              | 30.000000000 
+
 
 Command 'info' completed successfully
 ```
+
 * ****Total**** is your total amount, including any balance awaiting confirmation.
 * ****Immature Coinbase**** denotes any coinbase transactions (i.e. won blocks) that have yet to mature before they can be spent
 * ****Awaiting Confirmation**** is the balance that the wallet won't spend until a given number of confirmations (number of blocks added to the chain since the block in which the transaction was confirmed). This defaults to 10 blocks.
 * ****Locked by previous transaction**** are outputs locked by a previous send transaction, which cannot be included in further transactions. These will generally disappear (become spent) when the transaction confirms.
+* ****Token Type**** is your token asset's token id.
 
-# Sending Vcash
+# Sending Vcash/Token
 
-There are a number of different ways to send vcash to another wallet:
+There are a number of different ways to send vcash/token to another wallet:
 
 ## Sending via File
 
@@ -81,6 +93,10 @@ Sending Vcash via file is currently recommended for beginners. The process is as
 vcash-wallet send -m file -d my_vcash_transaction.tx 10.25
 ```
 This will create a transaction file called `my_vcash_transaction.tx` in the current directory. 
+For token:
+```
+./vcash-wallet send -k 02533eac442e90da5b206d6e5e1cf3d997fc8c69e83eab8929776a1e3369ac94 -m file -d my_vcash_transaction.tx 10
+```
 
 ### Send the transaction file to the recipient
 
@@ -104,9 +120,13 @@ If the recipient is running an HTTP listener, you can send an amount from your w
 vcash-wallet send -d http://10.20.20.1:3415 10.25
 ```
 
+For token:
+```
+./vcash-wallet send -k 02533eac442e90da5b206d6e5e1cf3d997fc8c69e83eab8929776a1e3369ac94 -d http://10.20.20.1:3415 10
+```
 If successful, the amounts will be confirmed in both wallets after a few blocks have been found.
 
-# Receiving Vcash
+# Receiving Vcash/Token
 
 ## Via File
 
@@ -142,6 +162,13 @@ vcash-wallet -e listen
 ```
 
 You can also change the listening port in `vcash-wallet.toml` or via the command line (see `cash wallet help listen` for details). Once you listener is running, any sender who wishes to send you Vcash can do so as described [above](#sending-to-a-running-wallet-listener)
+
+# Issue Token
+Anyone can issue a token asset on VCash now. To issue your own token, use `issue_token` command with an issue amount:
+```
+vcash-wallet issue_token 21000000
+```
+Then you can use `info` command to check your balance.
 
 # The Transaction Log
 
@@ -200,16 +227,16 @@ vcash-wallet cancel -i 3
 
 This will set the transaction's status to 'Cancelled', remove any unconfirmed change outputs and unlock any outputs that were previously locked by the transaction, making them available to spend again. Note that if you or someone else completes the transaction after you've cancelled it, your outputs can still end up spent and unavailable for use by your wallet. Alternatively, if you spend the same outputs in a new transaction and someone tries to complete the cancelled one, the posted transaction will fail.
 
-# Wallet Check
+# Wallet Scan
 
-Because of all of the possibilities listed in the [cancel](cancelling-transactions) command, as well as the possibility of forks, it is quite possible for your wallet to end up in an inconsistent state. For this reason, Vcash provides a manual [`check`](Wallet-User-Guide#check) command that scans the chain's UTXO set for any outputs belonging to your wallet, and ensures they're in a consistent state with your local wallet database. 
+Because of all of the possibilities listed in the [cancel](cancelling-transactions) command, as well as the possibility of forks, it is quite possible for your wallet to end up in an inconsistent state. For this reason, Vcash provides a manual `scan` command that scans the chain's UTXO set for any outputs belonging to your wallet, and ensures they're in a consistent state with your local wallet database. 
 
-It's important to remember that your wallet's state can always be reconstructed from the chain with your wallet's seed file or recovery phrase. If something seems off or unexpected with your balance or outputs, rest assured they're safely in the UTXO set (so long as they haven't been spent) and can always be recovered via `check` or `restore`.
+It's important to remember that your wallet's state can always be reconstructed from the chain with your wallet's seed file or recovery phrase. If something seems off or unexpected with your balance or outputs, rest assured they're safely in the UTXO set (so long as they haven't been spent) and can always be recovered via `scan` or `restore`.
 
-To perform a check on your wallet and ensure its content matches the version on the chain, ensure you have no outstanding transactions, ensure your node is up to date then:
+To perform a scan on your wallet and ensure its content matches the version on the chain, ensure you have no outstanding transactions, ensure your node is up to date then:
 
 ```
-vcash-wallet check
+vcash-wallet scan
 ```
 
 This scan the chain and cancel all pending transactions, unlock any locked outputs, restore any missing outputs, and ensure your wallet's content is consistent with the chain's version. You can run this command as often as you like to check and update your wallet's contents.
